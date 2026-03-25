@@ -7,7 +7,6 @@ export interface UMLDiagram {
 }
 
 export interface EditorSettings {
-  theme: 'vs-dark' | 'light'
   fontSize: number
   minimap: boolean
   wordWrap: 'on' | 'off'

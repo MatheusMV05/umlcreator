@@ -1,11 +1,12 @@
 package com.arcsystems.UmlCreator.application.usecase;
 
+import com.arcsystems.UmlCreator.application.port.in.DeleteDiagramPort;
 import com.arcsystems.UmlCreator.application.port.out.DiagramRepository;
 import com.arcsystems.UmlCreator.domain.diagram.DiagramId;
 import com.arcsystems.UmlCreator.domain.shared.DomainException;
 import java.util.Objects;
 
-public class DeleteDiagramUseCase {
+public class DeleteDiagramUseCase implements DeleteDiagramPort {
     private final DiagramRepository repository;
 
     public DeleteDiagramUseCase(DiagramRepository repository) {

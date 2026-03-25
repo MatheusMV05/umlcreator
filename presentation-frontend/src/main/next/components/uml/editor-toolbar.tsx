@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -18,21 +17,28 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { Settings, Sun, Moon, Type, Map, WrapText } from 'lucide-react'
+import { Settings, Type, Map, WrapText } from 'lucide-react'
+
+function countWords(text: string): number {
+  return text.trim() === '' ? 0 : text.trim().split(/\s+/).length
+}
 
 export function EditorToolbar() {
   const { getCurrentDiagram, editorSettings, updateEditorSettings } = useUMLStore()
   const diagram = getCurrentDiagram()
+  const content = diagram?.content ?? ''
+  const charCount = content.length
+  const wordCount = countWords(content)
 
   return (
     <div className="flex items-center justify-between border-b border-border bg-muted/30 px-4 py-2">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         <span className="text-sm font-medium text-foreground">
           {diagram?.name || 'No diagram selected'}
         </span>
         {diagram && (
           <span className="text-xs text-muted-foreground">
-            {new Date(diagram.updatedAt).toLocaleTimeString()}
+            {charCount} chars · {wordCount} words
           </span>
         )}
       </div>
@@ -46,27 +52,6 @@ export function EditorToolbar() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64">
             <DropdownMenuLabel>Editor Settings</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-
-            <div className="px-2 py-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  {editorSettings.theme === 'vs-dark' ? (
-                    <Moon className="h-4 w-4" />
-                  ) : (
-                    <Sun className="h-4 w-4" />
-                  )}
-                  <span className="text-sm">Dark Theme</span>
-                </div>
-                <Switch
-                  checked={editorSettings.theme === 'vs-dark'}
-                  onCheckedChange={(checked) =>
-                    updateEditorSettings({ theme: checked ? 'vs-dark' : 'light' })
-                  }
-                />
-              </div>
-            </div>
-
             <DropdownMenuSeparator />
 
             <div className="px-2 py-2">

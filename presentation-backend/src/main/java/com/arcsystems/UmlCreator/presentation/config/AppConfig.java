@@ -1,16 +1,21 @@
 package com.arcsystems.UmlCreator.presentation.config;
 
 import com.arcsystems.UmlCreator.application.port.in.CreateDiagramPort;
+import com.arcsystems.UmlCreator.application.port.in.DeleteDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.ExportDiagramPort;
+import com.arcsystems.UmlCreator.application.port.in.GetDiagramPort;
+import com.arcsystems.UmlCreator.application.port.in.RenameDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.UpdateDiagramCodePort;
 import com.arcsystems.UmlCreator.application.port.out.DiagramRenderer;
 import com.arcsystems.UmlCreator.application.port.out.DiagramRepository;
 import com.arcsystems.UmlCreator.application.usecase.CreateDiagramUseCase;
 import com.arcsystems.UmlCreator.application.usecase.DeleteDiagramUseCase;
 import com.arcsystems.UmlCreator.application.usecase.ExportDiagramUseCase;
+import com.arcsystems.UmlCreator.application.usecase.GetDiagramUseCase;
 import com.arcsystems.UmlCreator.application.usecase.ListDiagramsUseCase;
 import com.arcsystems.UmlCreator.application.usecase.RenameDiagramUseCase;
 import com.arcsystems.UmlCreator.application.usecase.UpdateDiagramCodeUseCase;
+// Note: use case imports are intentional — AppConfig is the composition root that wires ports to implementations.
 import java.lang.reflect.Method;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -62,13 +67,18 @@ public class AppConfig {
     }
 
     @Bean
-    public DeleteDiagramUseCase deleteDiagramUseCase(DiagramRepository diagramRepository) {
+    public DeleteDiagramPort deleteDiagramPort(DiagramRepository diagramRepository) {
         return new DeleteDiagramUseCase(diagramRepository);
     }
 
     @Bean
-    public RenameDiagramUseCase renameDiagramUseCase(DiagramRepository diagramRepository) {
+    public RenameDiagramPort renameDiagramPort(DiagramRepository diagramRepository) {
         return new RenameDiagramUseCase(diagramRepository);
+    }
+
+    @Bean
+    public GetDiagramPort getDiagramPort(DiagramRepository diagramRepository) {
+        return new GetDiagramUseCase(diagramRepository);
     }
 
     private <T> T instantiate(String className, Class<?>[] paramTypes, Object[] args, Class<T> targetType) {

@@ -1,13 +1,10 @@
 package com.arcsystems.UmlCreator.application.usecase;
 
 import com.arcsystems.UmlCreator.application.dto.DiagramSummaryViewModel;
-import com.arcsystems.UmlCreator.application.dto.DiagramViewModel;
 import com.arcsystems.UmlCreator.application.port.out.DiagramRepository;
-import com.arcsystems.UmlCreator.domain.diagram.DiagramId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 public class ListDiagramsUseCase {
     private final DiagramRepository repository;
@@ -23,8 +20,5 @@ public class ListDiagramsUseCase {
                 .toList();
     }
 
-    public Optional<DiagramViewModel> findById(DiagramId id) {
-        return repository.findById(id).map(DiagramMapper::toViewModel);
-    }
 }
 

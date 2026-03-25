@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Editor, { OnMount } from '@monaco-editor/react'
+import { useTheme } from 'next-themes'
 import { useUMLStore } from '@/lib/stores/uml-store'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export function UMLEditor() {
   const { getCurrentDiagram, updateDiagram, editorSettings } = useUMLStore()
   const diagram = getCurrentDiagram()
+  const { resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export function UMLEditor() {
         value={diagram.content}
         onChange={handleChange}
         onMount={handleEditorMount}
-        theme={editorSettings.theme}
+        theme={resolvedTheme === 'dark' ? 'vs-dark' : 'light'}
         options={{
           fontSize: editorSettings.fontSize,
           minimap: { enabled: editorSettings.minimap },

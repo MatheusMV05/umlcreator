@@ -32,7 +32,6 @@ export const useUMLStore = create<UMLState>()(
       loading: false,
       error: null,
       editorSettings: {
-        theme: 'vs-dark',
         fontSize: 14,
         minimap: false,
         wordWrap: 'on',
@@ -42,9 +41,8 @@ export const useUMLStore = create<UMLState>()(
         set({ loading: true, error: null })
         try {
           const summaries = await diagramApi.list()
+          let resolvedCurrentId: string | null = null
           set((state) => {
-            // Merge: keep local content for diagrams already loaded,
-            // add new ones from server, remove ones deleted elsewhere.
             const serverIds = new Set(summaries.map((s) => s.id))
             const existing = new Map(state.diagrams.map((d) => [d.id, d]))
             const merged = summaries.map((s) => {
@@ -57,11 +55,27 @@ export const useUMLStore = create<UMLState>()(
                 updatedAt: new Date(s.updatedAt),
               }
             })
-            const newCurrentId = serverIds.has(state.currentDiagramId ?? '')
+            resolvedCurrentId = serverIds.has(state.currentDiagramId ?? '')
               ? state.currentDiagramId
               : merged[0]?.id ?? null
-            return { diagrams: merged, currentDiagramId: newCurrentId, loading: false }
+            return { diagrams: merged, currentDiagramId: resolvedCurrentId, loading: false }
           })
+          // Fetch content for the active diagram so the editor is populated on reload.
+          if (resolvedCurrentId) {
+            const existing = get().diagrams.find((d) => d.id === resolvedCurrentId)
+            if (!existing?.content) {
+              const detail = await diagramApi.get(resolvedCurrentId).catch(() => null)
+              if (detail) {
+                set((state) => ({
+                  diagrams: state.diagrams.map((d) =>
+                    d.id === resolvedCurrentId
+                      ? { ...d, content: detail.code, name: detail.name, updatedAt: new Date(detail.updatedAt) }
+                      : d
+                  ),
+                }))
+              }
+            }
+          }
         } catch (err) {
           set({ error: String(err), loading: false })
         }

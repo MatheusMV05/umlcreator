@@ -7,11 +7,12 @@ import com.arcsystems.UmlCreator.application.dto.ExportFormat;
 import com.arcsystems.UmlCreator.application.dto.ExportResult;
 import com.arcsystems.UmlCreator.application.dto.UpdateDiagramCodeCommand;
 import com.arcsystems.UmlCreator.application.port.in.CreateDiagramPort;
+import com.arcsystems.UmlCreator.application.port.in.DeleteDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.ExportDiagramPort;
+import com.arcsystems.UmlCreator.application.port.in.GetDiagramPort;
+import com.arcsystems.UmlCreator.application.port.in.RenameDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.UpdateDiagramCodePort;
-import com.arcsystems.UmlCreator.application.usecase.DeleteDiagramUseCase;
 import com.arcsystems.UmlCreator.application.usecase.ListDiagramsUseCase;
-import com.arcsystems.UmlCreator.application.usecase.RenameDiagramUseCase;
 import com.arcsystems.UmlCreator.domain.diagram.DiagramId;
 import com.arcsystems.UmlCreator.domain.diagram.DiagramType;
 import java.io.IOException;
@@ -39,23 +40,26 @@ public class DiagramController {
     private final UpdateDiagramCodePort updateDiagramCodePort;
     private final ListDiagramsUseCase listDiagramsUseCase;
     private final ExportDiagramPort exportDiagramPort;
-    private final DeleteDiagramUseCase deleteDiagramUseCase;
-    private final RenameDiagramUseCase renameDiagramUseCase;
+    private final DeleteDiagramPort deleteDiagramPort;
+    private final RenameDiagramPort renameDiagramPort;
+    private final GetDiagramPort getDiagramPort;
 
     public DiagramController(
             CreateDiagramPort createDiagramPort,
             UpdateDiagramCodePort updateDiagramCodePort,
             ListDiagramsUseCase listDiagramsUseCase,
             ExportDiagramPort exportDiagramPort,
-            DeleteDiagramUseCase deleteDiagramUseCase,
-            RenameDiagramUseCase renameDiagramUseCase
+            DeleteDiagramPort deleteDiagramPort,
+            RenameDiagramPort renameDiagramPort,
+            GetDiagramPort getDiagramPort
     ) {
         this.createDiagramPort = createDiagramPort;
         this.updateDiagramCodePort = updateDiagramCodePort;
         this.listDiagramsUseCase = listDiagramsUseCase;
         this.exportDiagramPort = exportDiagramPort;
-        this.deleteDiagramUseCase = deleteDiagramUseCase;
-        this.renameDiagramUseCase = renameDiagramUseCase;
+        this.deleteDiagramPort = deleteDiagramPort;
+        this.renameDiagramPort = renameDiagramPort;
+        this.getDiagramPort = getDiagramPort;
     }
 
     @PostMapping
@@ -79,20 +83,20 @@ public class DiagramController {
 
     @GetMapping("/{id}")
     public ResponseEntity<DiagramViewModel> getById(@PathVariable String id) {
-        return listDiagramsUseCase.findById(DiagramId.fromString(id))
+        return getDiagramPort.get(DiagramId.fromString(id))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        deleteDiagramUseCase.delete(DiagramId.fromString(id));
+        deleteDiagramPort.delete(DiagramId.fromString(id));
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/name")
     public ResponseEntity<Void> rename(@PathVariable String id, @RequestBody RenameRequest request) {
-        renameDiagramUseCase.rename(DiagramId.fromString(id), request.name());
+        renameDiagramPort.rename(DiagramId.fromString(id), request.name());
         return ResponseEntity.noContent().build();
     }
 

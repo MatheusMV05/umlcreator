@@ -1,19 +1,45 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { useTheme } from 'next-themes'
+import { Sun, Moon } from 'lucide-react'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { DiagramSidebar } from '@/components/uml/diagram-sidebar'
 import { UMLEditor } from '@/components/uml/uml-editor'
 import { UMLPreview } from '@/components/uml/uml-preview'
 import { EditorToolbar } from '@/components/uml/editor-toolbar'
+import { Button } from '@/components/ui/button'
 import { useUMLStore } from '@/lib/stores/uml-store'
+
+function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
+  // Render a placeholder with identical dimensions until the theme is known
+  // to avoid server/client HTML mismatch during hydration.
+  if (!mounted) {
+    return <div className="h-8 w-8" />
+  }
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="h-8 w-8"
+      onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+    >
+      {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </Button>
+  )
+}
 
 export default function Home() {
   const loadDiagrams = useUMLStore((s) => s.loadDiagrams)
   useEffect(() => { void loadDiagrams() }, [loadDiagrams])
   return (
     <div className="flex h-screen flex-col bg-background">
-      <header className="flex h-14 items-center border-b border-border px-6">
+      <header className="flex h-14 items-center justify-between border-b border-border px-6">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
             <svg
@@ -34,6 +60,7 @@ export default function Home() {
           </div>
           <h1 className="text-lg font-semibold text-foreground">UMLCreator</h1>
         </div>
+        <ThemeToggle />
       </header>
 
       <div className="flex-1 overflow-hidden">
