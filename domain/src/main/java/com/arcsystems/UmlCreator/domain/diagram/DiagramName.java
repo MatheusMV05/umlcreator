@@ -1,11 +1,25 @@
 package com.arcsystems.UmlCreator.domain.diagram;
-import java.util.Objects;
 
-public record DiagramName(String name) {
+import com.arcsystems.UmlCreator.domain.shared.DomainException;
+
+public record DiagramName(String value) {
     public DiagramName {
-        Objects.requireNonNull(name, "DiagramName cannot be null");
-        if(name.length() < 1 || name.length() > 100) {
-            throw new IllegalArgumentException("DiagramName must be between 1 and 100 characters");
+        if (value == null) {
+            throw new DomainException("Diagram name cannot be null");
         }
+
+        value = value.trim();
+        if (value.isEmpty()) {
+            throw new DomainException("Diagram name cannot be blank");
+        }
+
+        if (value.length() > 100) {
+            throw new DomainException("Diagram name must have between 1 and 100 characters");
+        }
+    }
+
+    @Override
+    public String toString() {
+        return value;
     }
 }

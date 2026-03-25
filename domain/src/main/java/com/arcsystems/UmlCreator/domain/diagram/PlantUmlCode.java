@@ -1,11 +1,21 @@
 package com.arcsystems.UmlCreator.domain.diagram;
-import java.util.Objects;
 
-public record PlantUmlCode(String code) {
+import com.arcsystems.UmlCreator.domain.shared.DomainException;
+
+public record PlantUmlCode(String value) {
     public PlantUmlCode {
-        Objects.requireNonNull(code, "PlantUmlCode cannot be null");
-         if(!code.startsWith("@startuml") || !code.endsWith("@enduml"))
-            throw new IllegalArgumentException("PlantUmlCode must start with @startuml and end with @enduml");{
+        if (value == null) {
+            throw new DomainException("PlantUML code cannot be null");
         }
+
+        value = value.trim();
+        if (!value.startsWith("@start") || !value.endsWith("@end")) {
+            throw new DomainException("PlantUML code must start with @start and end with @end");
+        }
+    }
+
+    @Override
+    public String toString() {
+        return value;
     }
 }
