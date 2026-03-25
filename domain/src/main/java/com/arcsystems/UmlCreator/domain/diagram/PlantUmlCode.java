@@ -9,7 +9,9 @@ public record PlantUmlCode(String value) {
         }
 
         value = value.trim();
-        if (!value.startsWith("@start") || !value.endsWith("@end")) {
+        // Last non-blank line must start with @end (covers @enduml, @endmindmap, @endgantt, etc.)
+        String lastLine = value.substring(value.lastIndexOf('\n') + 1).trim();
+        if (!value.startsWith("@start") || !lastLine.startsWith("@end")) {
             throw new DomainException("PlantUML code must start with @start and end with @end");
         }
     }

@@ -6,6 +6,9 @@ import type { UMLDiagram, EditorSettings } from '@/lib/types/uml'
 import { DIAGRAM_TEMPLATES, type DiagramType } from '@/lib/types/uml'
 import { diagramApi } from '@/lib/api/diagram-api'
 
+// Module-level timer so rapid keystrokes collapse into a single backend call.
+let saveTimer: ReturnType<typeof setTimeout> | null = null
+
 interface UMLState {
   diagrams: UMLDiagram[]
   currentDiagramId: string | null
@@ -98,13 +101,19 @@ export const useUMLStore = create<UMLState>()(
       },
 
       updateDiagram: (id: string, content: string) => {
+        // Update local state immediately so the editor stays responsive.
         set((state) => ({
           diagrams: state.diagrams.map((d) =>
             d.id === id ? { ...d, content, updatedAt: new Date() } : d
           ),
         }))
-        // Fire-and-forget debounce handled at component level; store just persists locally.
-        diagramApi.updateCode(id, content).catch(() => {/* silent – UI still usable */})
+        // Persist to backend 600 ms after the last keystroke.
+        if (saveTimer) clearTimeout(saveTimer)
+        saveTimer = setTimeout(() => {
+          diagramApi.updateCode(id, content).catch((err) => {
+            set({ error: `Failed to save: ${err instanceof Error ? err.message : String(err)}` })
+          })
+        }, 600)
       },
 
       deleteDiagram: async (id: string) => {

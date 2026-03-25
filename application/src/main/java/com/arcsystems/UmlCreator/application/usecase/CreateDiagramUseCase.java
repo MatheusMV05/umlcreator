@@ -37,15 +37,15 @@ public class CreateDiagramUseCase implements CreateDiagramPort {
 
     private String templateFor(DiagramType type) {
         return switch (type) {
-            case CLASS -> "@startuml\nclass NewClass {\n}\n@end";
-            case SEQUENCE -> "@startuml\nAlice -> Bob : Hello\n@end";
-            case USE_CASE -> "@startuml\nactor User\nUser --> (Main use case)\n@end";
-            case ACTIVITY -> "@startuml\nstart\n:Activity;\nstop\n@end";
-            case COMPONENT -> "@startuml\ncomponent Service\n@end";
-            case STATE -> "@startuml\n[*] --> Initial\n@end";
-            case ER -> "@startuml\nentity User {\n  * id : UUID\n}\n@end";
+            case CLASS -> "@startuml\nclass NewClass {\n}\n@enduml";
+            case SEQUENCE -> "@startuml\nAlice -> Bob : Hello\n@enduml";
+            case USE_CASE -> "@startuml\nactor User\nUser --> (Main use case)\n@enduml";
+            case ACTIVITY -> "@startuml\nstart\n:Activity;\nstop\n@enduml";
+            case COMPONENT -> "@startuml\ncomponent Service\n@enduml";
+            case STATE -> "@startuml\n[*] --> Initial\n@enduml";
+            case ER -> "@startuml\nentity User {\n  * id : UUID\n}\n@enduml";
             case MIND_MAP -> "@startmindmap\n* Topic\n@endmindmap";
-            case OTHER -> "@startuml\n@end";
+            case OTHER -> "@startuml\n@enduml";
         };
     }
 }
