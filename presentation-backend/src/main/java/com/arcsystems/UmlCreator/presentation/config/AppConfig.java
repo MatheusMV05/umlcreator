@@ -5,6 +5,7 @@ import com.arcsystems.UmlCreator.application.port.in.DeleteDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.ExportDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.GetDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.RenameDiagramPort;
+import com.arcsystems.UmlCreator.application.port.in.RenderDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.UpdateDiagramCodePort;
 import com.arcsystems.UmlCreator.application.port.out.DiagramRenderer;
 import com.arcsystems.UmlCreator.application.port.out.DiagramRepository;
@@ -14,6 +15,7 @@ import com.arcsystems.UmlCreator.application.usecase.ExportDiagramUseCase;
 import com.arcsystems.UmlCreator.application.usecase.GetDiagramUseCase;
 import com.arcsystems.UmlCreator.application.usecase.ListDiagramsUseCase;
 import com.arcsystems.UmlCreator.application.usecase.RenameDiagramUseCase;
+import com.arcsystems.UmlCreator.application.usecase.RenderDiagramUseCase;
 import com.arcsystems.UmlCreator.application.usecase.UpdateDiagramCodeUseCase;
 // Note: use case imports are intentional — AppConfig is the composition root that wires ports to implementations.
 import java.lang.reflect.Method;
@@ -79,6 +81,11 @@ public class AppConfig {
     @Bean
     public GetDiagramPort getDiagramPort(DiagramRepository diagramRepository) {
         return new GetDiagramUseCase(diagramRepository);
+    }
+
+    @Bean
+    public RenderDiagramPort renderDiagramPort(DiagramRenderer diagramRenderer) {
+        return new RenderDiagramUseCase(diagramRenderer);
     }
 
     private <T> T instantiate(String className, Class<?>[] paramTypes, Object[] args, Class<T> targetType) {

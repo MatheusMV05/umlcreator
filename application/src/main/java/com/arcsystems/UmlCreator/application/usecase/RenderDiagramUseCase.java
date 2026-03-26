@@ -15,9 +15,9 @@ public class RenderDiagramUseCase implements RenderDiagramPort {
     }
 
     @Override
-    public RenderResult render(PlantUmlCode code) {
+    public RenderResult render(PlantUmlCode code, ExportFormat format) {
         try {
-            return renderer.render(code, ExportFormat.PNG);
+            return renderer.render(code, format);
         } catch (RuntimeException ex) {
             return RenderResult.failure("Render failed: " + ex.getMessage());
         }

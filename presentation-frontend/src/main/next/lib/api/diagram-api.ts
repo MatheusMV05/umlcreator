@@ -67,4 +67,15 @@ export const diagramApi = {
   exportUrl(id: string, format: 'PNG' | 'SVG'): string {
     return `${API_BASE}/api/diagrams/${id}/export?format=${format}`
   },
+
+  async preview(code: string): Promise<string> {
+    const res = await fetch(`${API_BASE}/api/diagrams/preview`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    })
+    if (!res.ok) throw new Error(`Preview failed: HTTP ${res.status}`)
+    const blob = await res.blob()
+    return URL.createObjectURL(blob)
+  },
 }

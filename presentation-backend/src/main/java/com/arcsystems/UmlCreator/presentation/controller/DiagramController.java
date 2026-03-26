@@ -5,12 +5,15 @@ import com.arcsystems.UmlCreator.application.dto.DiagramSummaryViewModel;
 import com.arcsystems.UmlCreator.application.dto.DiagramViewModel;
 import com.arcsystems.UmlCreator.application.dto.ExportFormat;
 import com.arcsystems.UmlCreator.application.dto.ExportResult;
+import com.arcsystems.UmlCreator.application.dto.RenderResult;
 import com.arcsystems.UmlCreator.application.dto.UpdateDiagramCodeCommand;
+import com.arcsystems.UmlCreator.domain.diagram.PlantUmlCode;
 import com.arcsystems.UmlCreator.application.port.in.CreateDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.DeleteDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.ExportDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.GetDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.RenameDiagramPort;
+import com.arcsystems.UmlCreator.application.port.in.RenderDiagramPort;
 import com.arcsystems.UmlCreator.application.port.in.UpdateDiagramCodePort;
 import com.arcsystems.UmlCreator.application.usecase.ListDiagramsUseCase;
 import com.arcsystems.UmlCreator.domain.diagram.DiagramId;
@@ -43,6 +46,7 @@ public class DiagramController {
     private final DeleteDiagramPort deleteDiagramPort;
     private final RenameDiagramPort renameDiagramPort;
     private final GetDiagramPort getDiagramPort;
+    private final RenderDiagramPort renderDiagramPort;
 
     public DiagramController(
             CreateDiagramPort createDiagramPort,
@@ -51,7 +55,8 @@ public class DiagramController {
             ExportDiagramPort exportDiagramPort,
             DeleteDiagramPort deleteDiagramPort,
             RenameDiagramPort renameDiagramPort,
-            GetDiagramPort getDiagramPort
+            GetDiagramPort getDiagramPort,
+            RenderDiagramPort renderDiagramPort
     ) {
         this.createDiagramPort = createDiagramPort;
         this.updateDiagramCodePort = updateDiagramCodePort;
@@ -60,6 +65,7 @@ public class DiagramController {
         this.deleteDiagramPort = deleteDiagramPort;
         this.renameDiagramPort = renameDiagramPort;
         this.getDiagramPort = getDiagramPort;
+        this.renderDiagramPort = renderDiagramPort;
     }
 
     @PostMapping
@@ -79,6 +85,18 @@ public class DiagramController {
     public ResponseEntity<Void> updateCode(@PathVariable String id, @RequestBody UpdateCodeRequest request) {
         updateDiagramCodePort.update(new UpdateDiagramCodeCommand(id, request.code()));
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/preview")
+    public ResponseEntity<?> preview(@RequestBody PreviewRequest request) {
+        PlantUmlCode code = new PlantUmlCode(request.code());
+        RenderResult result = renderDiagramPort.render(code, ExportFormat.SVG);
+        if (!result.success()) {
+            return ResponseEntity.badRequest().body(Map.of("error", result.errorMessage()));
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("image/svg+xml"))
+                .body(result.bytes());
     }
 
     @GetMapping("/{id}")
@@ -195,5 +213,8 @@ public class DiagramController {
     }
 
     public record RenameRequest(String name) {
+    }
+
+    public record PreviewRequest(String code) {
     }
 }
