@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { Settings, Type, Map, WrapText } from 'lucide-react'
+import { Settings, Type, Map, WrapText, FileDown } from 'lucide-react'
 
 function countWords(text: string): number {
   return text.trim() === '' ? 0 : text.trim().split(/\s+/).length
@@ -44,6 +44,27 @@ export function EditorToolbar() {
       </div>
 
       <div className="flex items-center gap-2">
+        {diagram && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            title="Export .puml"
+            onClick={() => {
+              const blob = new Blob([diagram.content], { type: 'text/plain' })
+              const url = URL.createObjectURL(blob)
+              const a = document.createElement('a')
+              a.href = url
+              a.download = `${diagram.name || 'diagram'}.puml`
+              document.body.appendChild(a)
+              a.click()
+              document.body.removeChild(a)
+              URL.revokeObjectURL(url)
+            }}
+          >
+            <FileDown className="h-4 w-4" />
+          </Button>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="h-8 w-8">

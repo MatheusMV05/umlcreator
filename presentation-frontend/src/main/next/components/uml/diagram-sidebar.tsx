@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useUMLStore } from '@/lib/stores/uml-store'
 import { DIAGRAM_TEMPLATES, type DiagramType } from '@/lib/types/uml'
 // DIAGRAM_TEMPLATES used only for type selection UI (list of available types)
@@ -11,6 +11,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
@@ -46,6 +47,8 @@ import {
   Activity,
   Layers,
   Circle,
+  Upload,
+  FileDown,
 } from 'lucide-react'
 
 const DIAGRAM_TYPE_ICONS: Record<DiagramType, React.ComponentType<{ className?: string }>> = {
@@ -67,13 +70,25 @@ const DIAGRAM_TYPE_LABELS: Record<DiagramType, string> = {
 }
 
 export function DiagramSidebar() {
-  const { diagrams, currentDiagramId, createDiagram, deleteDiagram, renameDiagram, setCurrentDiagram } = useUMLStore()
+  const { diagrams, currentDiagramId, createDiagram, deleteDiagram, renameDiagram, setCurrentDiagram, updateDiagram } = useUMLStore()
   const [newDiagramName, setNewDiagramName] = useState('')
   const [selectedType, setSelectedType] = useState<DiagramType>('class')
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingName, setEditingName] = useState('')
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!fileInputRef.current) return
+    fileInputRef.current.value = ''
+    if (!file) return
+    const content = await file.text()
+    const name = file.name.replace(/\.puml$/i, '')
+    const id = await createDiagram(name, 'class')
+    updateDiagram(id, content)
+  }
 
   const handleCreate = () => {
     if (newDiagramName.trim()) {
@@ -116,6 +131,23 @@ export function DiagramSidebar() {
     <div className="flex h-full flex-col border-r border-border bg-muted/20">
       <div className="flex items-center justify-between border-b border-border p-4">
         <h2 className="text-sm font-semibold text-foreground">Diagrams</h2>
+        <div className="flex items-center gap-1">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".puml,.txt"
+            className="hidden"
+            onChange={handleImport}
+          />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            title="Import .puml"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload className="h-4 w-4" />
+          </Button>
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
             <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -181,6 +213,7 @@ export function DiagramSidebar() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       <ScrollArea className="flex-1">
@@ -245,6 +278,23 @@ export function DiagramSidebar() {
                             <Pencil className="mr-2 h-4 w-4" />
                             Rename
                           </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => {
+                              const blob = new Blob([diagram.content], { type: 'text/plain' })
+                              const url = URL.createObjectURL(blob)
+                              const a = document.createElement('a')
+                              a.href = url
+                              a.download = `${diagram.name || 'diagram'}.puml`
+                              document.body.appendChild(a)
+                              a.click()
+                              document.body.removeChild(a)
+                              URL.revokeObjectURL(url)
+                            }}
+                          >
+                            <FileDown className="mr-2 h-4 w-4" />
+                            Export .puml
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
                             onClick={() => setDeleteId(diagram.id)}
