@@ -6,6 +6,12 @@ import { diagramApi } from '@/lib/api/diagram-api'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AlertCircle, ZoomIn, ZoomOut, Maximize2, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 export function UMLPreview() {
   const { getCurrentDiagram } = useUMLStore()
@@ -126,24 +132,30 @@ export function UMLPreview() {
   const handleZoomIn = useCallback(() => setZoom((z) => Math.min(z * 1.25, 20)), [])
   const handleZoomOut = useCallback(() => setZoom((z) => Math.max(z / 1.25, 0.05)), [])
 
-  const handleDownload = useCallback(async () => {
-    if (!diagram) return
-    try {
-      const res = await fetch(diagramApi.exportUrl(diagram.id, 'SVG'))
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const blob = await res.blob()
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${diagram.name || 'diagram'}.svg`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(url)
-    } catch {
-      setError('Failed to download diagram')
-    }
-  }, [diagram])
+  const handleDownload = useCallback(
+    async (format: 'SVG' | 'PNG') => {
+      if (!diagram) return
+      try {
+        const res = await fetch(diagramApi.exportUrl(diagram.id, format))
+        if (!res.ok) {
+          setError(`Failed to download diagram as ${format}`)
+          return
+        }
+        const blob = await res.blob()
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `${diagram.name || 'diagram'}.${format.toLowerCase()}`
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        URL.revokeObjectURL(url)
+      } catch {
+        setError(`Failed to download diagram as ${format}`)
+      }
+    },
+    [diagram]
+  )
 
   if (!diagram) {
     return (
@@ -162,7 +174,7 @@ export function UMLPreview() {
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleZoomOut}>
             <ZoomOut className="h-4 w-4" />
           </Button>
-          <span className="min-w-[3.5rem] text-center text-xs text-muted-foreground">
+          <span className="min-w-14 text-center text-xs text-muted-foreground">
             {Math.round(zoom * 100)}%
           </span>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleZoomIn}>
@@ -172,9 +184,17 @@ export function UMLPreview() {
             <Maximize2 className="h-4 w-4" />
           </Button>
           <div className="mx-2 h-4 w-px bg-border" />
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleDownload} title="Download SVG">
-            <Download className="h-4 w-4" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8" title="Download">
+                <Download className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => handleDownload('PNG')}>Download PNG</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleDownload('SVG')}>Download SVG</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
